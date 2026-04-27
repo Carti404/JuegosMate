@@ -1,0 +1,18 @@
+{
+  "name": "juegomate-frontend",
+  "version": "0.1.0",
+  "description": "Frontend PWA para JuegoMate",
+  "scripts": {
+    "start": "http-server -p 3000 -c-1",
+    "build:css": "tailwindcss -i ./src/styles/input.css -o ./public/output.css",
+    "watch:css": "tailwindcss -i ./src/styles/input.css -o ./public/output.css --watch",
+    "dev": "npm run watch:css"
+  },
+  "dependencies": {
+    "chart.js": "^3.9.1"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.3.0",
+    "http-server": "^14.1.1"
+  }
+}

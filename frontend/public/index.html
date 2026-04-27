@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="JuegoMate - Plataforma educativa de minijuegos para preescolares">
+  <meta name="theme-color" content="#6366f1">
+  
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192x192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="/icon-512x512.png">
+  <link rel="apple-touch-icon" href="/icon-192x192.png">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="/output.css">
+  
+  <title>JuegoMate - ¡A Jugar y Aprender!</title>
+</head>
+<body class="bg-gradient-to-br from-purple-50 to-blue-50">
+  <div id="app" class="min-h-screen flex items-center justify-center">
+    <div class="text-center">
+      <div class="animate-pulse">
+        <div class="text-5xl mb-4">🎮</div>
+        <h1 class="text-3xl font-bold text-gray-800">JuegoMate</h1>
+        <p class="text-gray-600 mt-2">Cargando...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script>
+    // Registrar Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').then(registration => {
+        console.log('✅ Service Worker registrado:', registration);
+      }).catch(error => {
+        console.warn('⚠️ Error al registrar Service Worker:', error);
+      });
+    }
+  </script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
