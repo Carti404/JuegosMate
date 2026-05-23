@@ -1,0 +1,65 @@
+name: Deploy JuegosMate to Dokploy
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Downcase repository owner
+        run: |
+          echo "OWNER_LC=${OWNER,,}" >> $GITHUB_ENV
+        env:
+          OWNER: '${{ github.repository_owner }}'
+
+      - name: Log in to the Container registry
+        uses: docker/login-action@v2
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Frontend Docker image
+        uses: docker/build-push-action@v4
+        with:
+          context: ./frontend
+          push: true
+          tags: |
+            ghcr.io/${{ env.OWNER_LC }}/juegos_mate/frontend:latest
+            ghcr.io/${{ env.OWNER_LC }}/juegos_mate/frontend:${{ github.sha }}
+
+      - name: Build and push Backend Docker image
+        uses: docker/build-push-action@v4
+        with:
+          context: ./backend
+          push: true
+          tags: |
+            ghcr.io/${{ env.OWNER_LC }}/juegos_mate/backend:latest
+            ghcr.io/${{ env.OWNER_LC }}/juegos_mate/backend:${{ github.sha }}
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy Frontend to Dokploy
+        if: ${{ secrets.DOKPLOY_FRONTEND_WEBHOOK != '' }}
+        run: |
+          curl -X POST -d "" "${{ secrets.DOKPLOY_FRONTEND_WEBHOOK }}"
+          
+      - name: Deploy Backend to Dokploy
+        if: ${{ secrets.DOKPLOY_BACKEND_WEBHOOK != '' }}
+        run: |
+          curl -X POST -d "" "${{ secrets.DOKPLOY_BACKEND_WEBHOOK }}"

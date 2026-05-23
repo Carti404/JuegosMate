@@ -1,5 +1,7 @@
 // API Service para comunicarse con backend
-const API_BASE_URL = 'http://localhost:5000/api';
+const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? 'http://localhost:5000/api'
+  : 'https://apimate.tuamorcelestial.com/api';
 
 const API = {
   // Auth - Padre
@@ -21,8 +23,19 @@ const API = {
     return response.json();
   },
 
-  // Auth - Niño
-  async childVerifyPin(childId, pin) {
+  async createChild(name, age, pin) {
+    const response = await fetch(`${API_BASE_URL}/auth/parent/child`, {
+      method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('parentToken')}`
+      },
+      body: JSON.stringify({ name, age, pin })
+    });
+    return response.json();
+  },
+
+  async childVerifyPin(pin, childId = null) {
     const response = await fetch(`${API_BASE_URL}/auth/child/verify-pin`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -40,7 +53,19 @@ const API = {
     return response.json();
   },
 
-  async submitGameAnswer(childId, gameType, isCorrect, responseTimeMs) {
+  async startGameSession(childId, gameType, level) {
+    const response = await fetch(`${API_BASE_URL}/games/${childId}/start-session`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('childToken')}`
+      },
+      body: JSON.stringify({ game_type: gameType, level })
+    });
+    return response.json();
+  },
+
+  async submitGameAnswer(childId, gameType, isCorrect, responseTimeMs, sessionId = null) {
     const response = await fetch(`${API_BASE_URL}/games/${childId}/submit-answer`, {
       method: 'POST',
       headers: {
@@ -50,20 +75,25 @@ const API = {
       body: JSON.stringify({
         game_type: gameType,
         is_correct: isCorrect,
-        response_time_ms: responseTimeMs
+        response_time_ms: responseTimeMs,
+        session_id: sessionId
       })
     });
     return response.json();
   },
 
-  async endGameSession(childId, sessionId) {
+  async endGameSession(childId, sessionId, correctAnswers = null, totalAttempts = null) {
     const response = await fetch(`${API_BASE_URL}/games/${childId}/end-session`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${localStorage.getItem('childToken')}`
       },
-      body: JSON.stringify({ session_id: sessionId })
+      body: JSON.stringify({ 
+        session_id: sessionId,
+        correct_answers: correctAnswers !== null ? correctAnswers : undefined,
+        total_attempts: totalAttempts !== null ? totalAttempts : undefined
+      })
     });
     return response.json();
   },

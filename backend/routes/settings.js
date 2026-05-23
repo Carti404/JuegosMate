@@ -2,22 +2,10 @@ const express = require('express');
 const router = express.Router();
 const pool = require('../config/database');
 
-// Middleware de autenticación
-const authenticateToken = (req, res, next) => {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
-
-  if (!token) {
-    return res.status(401).json({ error: 'Token requerido' });
-  }
-
-  // TODO: Verificar token JWT
-  req.userId = token;
-  next();
-};
+const { verifyToken } = require('../middleware/auth');
 
 // Obtener límite de tiempo diario
-router.get('/:childId/daily-limit', authenticateToken, async (req, res) => {
+router.get('/:childId/daily-limit', verifyToken, async (req, res) => {
   try {
     const { childId } = req.params;
 
@@ -40,7 +28,7 @@ router.get('/:childId/daily-limit', authenticateToken, async (req, res) => {
 });
 
 // Actualizar límite de tiempo diario
-router.put('/:childId/daily-limit', authenticateToken, async (req, res) => {
+router.put('/:childId/daily-limit', verifyToken, async (req, res) => {
   try {
     const { childId } = req.params;
     const { daily_limit_minutes } = req.body;

@@ -2,47 +2,185 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Custom animations */
+@layer base {
+  body {
+    font-family: 'Quicksand', 'Inter', system-ui, sans-serif;
+    @apply bg-slate-950 text-slate-100;
+  }
+  
+  .font-kids {
+    font-family: 'Fredoka', 'Quicksand', sans-serif;
+  }
+}
+
 @layer utilities {
   .game-container {
     @apply w-full max-w-4xl mx-auto px-4 py-8;
   }
 
-  .game-button {
-    @apply px-6 py-3 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition-colors;
+  /* Neon Bubbly 3D Buttons for kids (adapted for dark mode) */
+  .btn-bubbly {
+    @apply font-kids font-bold px-6 py-4 rounded-3xl border-4 text-xl transition-all duration-100 ease-out inline-flex items-center justify-center gap-2 select-none;
+    transform: translateY(0);
+  }
+  
+  .btn-bubbly-indigo {
+    @apply btn-bubbly bg-indigo-600 border-indigo-500 text-white;
+    box-shadow: 0 6px 0 theme('colors.indigo.900'), 0 0 15px rgba(99, 102, 241, 0.3);
+  }
+  .btn-bubbly-indigo:hover {
+    @apply bg-indigo-500;
+    transform: translateY(2px);
+    box-shadow: 0 4px 0 theme('colors.indigo.900'), 0 0 20px rgba(99, 102, 241, 0.5);
+  }
+  .btn-bubbly-indigo:active {
+    transform: translateY(6px);
+    box-shadow: 0 0px 0 theme('colors.indigo.900');
   }
 
-  .game-button-secondary {
-    @apply px-6 py-3 bg-gray-300 text-gray-800 rounded-lg font-semibold hover:bg-gray-400 transition-colors;
+  .btn-bubbly-pink {
+    @apply btn-bubbly bg-pink-600 border-pink-500 text-white;
+    box-shadow: 0 6px 0 theme('colors.pink.900'), 0 0 15px rgba(236, 72, 153, 0.3);
+  }
+  .btn-bubbly-pink:hover {
+    @apply bg-pink-500;
+    transform: translateY(2px);
+    box-shadow: 0 4px 0 theme('colors.pink.900'), 0 0 20px rgba(236, 72, 153, 0.5);
+  }
+  .btn-bubbly-pink:active {
+    transform: translateY(6px);
+    box-shadow: 0 0px 0 theme('colors.pink.900');
   }
 
-  .draggable-item {
-    @apply cursor-move select-none;
+  .btn-bubbly-cyan {
+    @apply btn-bubbly bg-cyan-600 border-cyan-500 text-white;
+    box-shadow: 0 6px 0 theme('colors.cyan.900'), 0 0 15px rgba(6, 182, 212, 0.3);
+  }
+  .btn-bubbly-cyan:hover {
+    @apply bg-cyan-500;
+    transform: translateY(2px);
+    box-shadow: 0 4px 0 theme('colors.cyan.900'), 0 0 20px rgba(6, 182, 212, 0.5);
+  }
+  .btn-bubbly-cyan:active {
+    transform: translateY(6px);
+    box-shadow: 0 0px 0 theme('colors.cyan.900');
+  }
+
+  .btn-bubbly-success {
+    @apply btn-bubbly bg-emerald-600 border-emerald-500 text-white;
+    box-shadow: 0 6px 0 theme('colors.emerald.900'), 0 0 15px rgba(16, 185, 129, 0.3);
+  }
+  .btn-bubbly-success:hover {
+    @apply bg-emerald-500;
+    transform: translateY(2px);
+    box-shadow: 0 4px 0 theme('colors.emerald.900'), 0 0 20px rgba(16, 185, 129, 0.5);
+  }
+  .btn-bubbly-success:active {
+    transform: translateY(6px);
+    box-shadow: 0 0px 0 theme('colors.emerald.900');
+  }
+
+  .btn-bubbly-danger {
+    @apply btn-bubbly bg-rose-600 border-rose-500 text-white;
+    box-shadow: 0 6px 0 theme('colors.rose.900'), 0 0 15px rgba(244, 63, 94, 0.3);
+  }
+  .btn-bubbly-danger:hover {
+    @apply bg-rose-500;
+    transform: translateY(2px);
+    box-shadow: 0 4px 0 theme('colors.rose.900'), 0 0 20px rgba(244, 63, 94, 0.5);
+  }
+  .btn-bubbly-danger:active {
+    transform: translateY(6px);
+    box-shadow: 0 0px 0 theme('colors.rose.900');
+  }
+
+  .btn-bubbly-amber {
+    @apply btn-bubbly bg-amber-600 border-amber-500 text-white;
+    box-shadow: 0 6px 0 theme('colors.amber.900'), 0 0 15px rgba(245, 158, 11, 0.3);
+  }
+  .btn-bubbly-amber:hover {
+    @apply bg-amber-500;
+    transform: translateY(2px);
+    box-shadow: 0 4px 0 theme('colors.amber.900'), 0 0 20px rgba(245, 158, 11, 0.5);
+  }
+  .btn-bubbly-amber:active {
+    transform: translateY(6px);
+    box-shadow: 0 0px 0 theme('colors.amber.900');
+  }
+
+  /* Glassmorphism card for Dark Mode */
+  .glass-card {
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
   }
 }
 
-/* Animations */
+/* Custom Keyframes & Animations */
 @keyframes bounce-subtle {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-8px) scale(1.02); }
 }
 
-@keyframes pulse-ring {
+@keyframes float-bubble {
+  0% { transform: translateY(0px) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.5; }
+  90% { opacity: 0.5; }
+  100% { transform: translateY(-800px) rotate(360deg); opacity: 0; }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+@keyframes pulse-neon {
   0% {
-    box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7);
+    box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.6), 0 0 15px rgba(168, 85, 247, 0.5);
   }
   70% {
-    box-shadow: 0 0 0 10px rgba(99, 102, 241, 0);
+    box-shadow: 0 0 0 12px rgba(168, 85, 247, 0), 0 0 25px rgba(168, 85, 247, 0.8);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+    box-shadow: 0 0 0 0 rgba(168, 85, 247, 0), 0 0 15px rgba(168, 85, 247, 0.5);
   }
 }
 
 .animate-bounce-subtle {
-  animation: bounce-subtle 1s infinite;
+  animation: bounce-subtle 2s infinite ease-in-out;
 }
 
-.animate-pulse-ring {
-  animation: pulse-ring 2s infinite;
+.animate-wiggle {
+  animation: wiggle 0.3s infinite ease-in-out;
 }
+
+.animate-float {
+  animation: float-bubble 15s infinite linear;
+}
+
+.animate-pulse-neon {
+  animation: pulse-neon 2s infinite ease-in-out;
+}
+
+/* Kids game progress line background styling */
+.kids-progress-bg {
+  background: repeating-linear-gradient(
+    -45deg,
+    #2e1065,
+    #2e1065 10px,
+    #4c1d95 10px,
+    #4c1d95 20px
+  );
+}
+
+/* Roadmap styles */
+.roadmap-line {
+  background-image: linear-gradient(to right, rgba(139, 92, 246, 0.4) 50%, rgba(255, 255, 255, 0) 50%);
+  background-position: bottom;
+  background-size: 15px 4px;
+  background-repeat: repeat-x;
+}
+
+

@@ -4,12 +4,13 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { body, validationResult } = require('express-validator');
 const pool = require('../config/database');
+const { verifyToken } = require('../middleware/auth');
 
 // Registrar padre
 router.post('/parent/register', [
-  body('email').isEmail(),
-  body('password').isLength({ min: 6 }),
-  body('full_name').notEmpty()
+  body('email').notEmpty().withMessage('El usuario o email es requerido'),
+  body('password').notEmpty().withMessage('La contraseña es requerida'),
+  body('full_name').notEmpty().withMessage('El nombre es requerido')
 ], async (req, res) => {
   try {
     const errors = validationResult(req);
@@ -93,22 +94,23 @@ router.post('/child/verify-pin', async (req, res) => {
   try {
     const { child_id, pin } = req.body;
 
-    if (!child_id || !pin) {
-      return res.status(400).json({ error: 'child_id y pin requeridos' });
+    if (!pin) {
+      return res.status(400).json({ error: 'PIN requerido' });
     }
 
-    // Buscar niño
-    const result = await pool.query('SELECT * FROM children WHERE id = $1', [child_id]);
+    let result;
+    if (child_id) {
+      result = await pool.query('SELECT * FROM children WHERE id = $1 AND pin = $2', [child_id, pin]);
+    } else {
+      // Para efectos de la demostración, si no hay child_id buscamos solo por PIN
+      result = await pool.query('SELECT * FROM children WHERE pin = $1 LIMIT 1', [pin]);
+    }
+    
     if (result.rows.length === 0) {
-      return res.status(404).json({ error: 'Niño no encontrado' });
+      return res.status(401).json({ error: 'PIN incorrecto o niño no encontrado' });
     }
 
     const child = result.rows[0];
-
-    // Verificar PIN
-    if (child.pin !== pin) {
-      return res.status(401).json({ error: 'PIN incorrecto' });
-    }
 
     // Generar token para el niño
     const token = jwt.sign(
@@ -125,6 +127,31 @@ router.post('/child/verify-pin', async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Error al verificar PIN' });
+  }
+});
+
+// Crear niño (solo para padres logueados)
+router.post('/parent/child', verifyToken, async (req, res) => {
+  try {
+    const { name, age, pin } = req.body;
+    const parentId = req.user.id;
+
+    if (!name || !age || !pin || pin.length !== 4) {
+      return res.status(400).json({ error: 'Nombre, edad y PIN (4 dígitos) requeridos' });
+    }
+
+    const result = await pool.query(
+      'INSERT INTO children (parent_id, name, age, pin) VALUES ($1, $2, $3, $4) RETURNING id, name, age',
+      [parentId, name, age, pin]
+    );
+
+    res.status(201).json({
+      success: true,
+      child: result.rows[0]
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error al crear perfil del niño' });
   }
 });
 

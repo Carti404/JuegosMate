@@ -4,7 +4,6 @@ const urlsToCache = [
   '/index.html',
   '/output.css',
   '/js/app.js',
-  '/js/components.js',
   '/js/api.js',
   '/manifest.json'
 ];
