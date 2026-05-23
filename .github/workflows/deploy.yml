@@ -53,13 +53,16 @@ jobs:
   deploy:
     needs: build-and-push
     runs-on: ubuntu-latest
+    env:
+      FRONTEND_WEBHOOK: ${{ secrets.DOKPLOY_FRONTEND_WEBHOOK }}
+      BACKEND_WEBHOOK: ${{ secrets.DOKPLOY_BACKEND_WEBHOOK }}
     steps:
       - name: Deploy Frontend to Dokploy
-        if: ${{ secrets.DOKPLOY_FRONTEND_WEBHOOK != '' }}
+        if: ${{ env.FRONTEND_WEBHOOK != '' }}
         run: |
-          curl -X POST -d "" "${{ secrets.DOKPLOY_FRONTEND_WEBHOOK }}"
+          curl -X POST -d "" "${{ env.FRONTEND_WEBHOOK }}"
           
       - name: Deploy Backend to Dokploy
-        if: ${{ secrets.DOKPLOY_BACKEND_WEBHOOK != '' }}
+        if: ${{ env.BACKEND_WEBHOOK != '' }}
         run: |
-          curl -X POST -d "" "${{ secrets.DOKPLOY_BACKEND_WEBHOOK }}"
+          curl -X POST -d "" "${{ env.BACKEND_WEBHOOK }}"
